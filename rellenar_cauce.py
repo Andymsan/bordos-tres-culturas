@@ -129,7 +129,15 @@ def main(mdt, gpkg, out):
     with rasterio.open(f"{out}/relleno_mascara.tif", "w", **{**perfil, "dtype": "uint8", "nodata": 0}) as dst:
         dst.write(plano.astype("uint8"), 1)
 
-    # control: perfil longitudinal (mínimo por estación) antes y después, y 3 secciones
+    # control: perfil longitudinal (mínimo por estación) antes y después, y 3 secciones;
+    # incluye el parche de hoyos si ya existe (rellenar_hoyos corre antes)
+    if os.path.exists(f"{out}/relleno_hoyos.tif"):
+        from rasterio.warp import reproject, Resampling
+        ho = np.full(z.shape, np.nan, "float32")
+        with rasterio.open(f"{out}/relleno_hoyos.tif") as r:
+            reproject(rasterio.band(r, 1), ho, src_nodata=r.nodata, dst_transform=T, dst_crs=perfil["crs"],
+                      dst_nodata=np.nan, resampling=Resampling.nearest)
+        zn = np.where(np.isfinite(ho) & (ho > 1900), ho, zn)
     st = np.arange(S0 - 150, S1 + 150, PASO)
     zmin0, zmin1 = [], []
     for sc in st:
@@ -138,7 +146,7 @@ def main(mdt, gpkg, out):
         zmin1.append(np.nanpercentile(zn[m], 2) if m.any() else np.nan)
     fig, ax = plt.subplots(2, 1, figsize=(13, 9))
     ax[0].plot(st, zmin0, color="#999", lw=1, label="MDE original")
-    ax[0].plot(st, zmin1, color="#1f6fb2", lw=1.6, label="Con fondo interpolado")
+    ax[0].plot(st, zmin1, color="#1f6fb2", lw=1.6, label="Con fondo interpolado y hoyos rellenados")
     ax[0].axhline(PLANO, ls="--", color="#555", lw=.8); ax[0].axvspan(S0, S1, color="#1f6fb2", alpha=.07)
     ax[0].set_title("Perfil del fondo a lo largo del cauce (MDE IMTA)"); ax[0].set_xlabel("m desde aguas arriba")
     ax[0].set_ylabel("msnm (MDE)"); ax[0].legend(); ax[0].grid(alpha=.3)
@@ -214,5 +222,5 @@ def rellenar_hoyos(mdt, gpkg, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
     rellenar_hoyos(*sys.argv[1:4])
+    main(*sys.argv[1:4])
