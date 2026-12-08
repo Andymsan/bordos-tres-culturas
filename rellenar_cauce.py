@@ -158,5 +158,61 @@ def main(mdt, gpkg, out):
     print(f"cuánto bajó el fondo: mediana {np.median(dd):.2f} m, máx {dd.max():.2f} m")
 
 
+HOYO_PROF = 2.0       # m bajo el cierre morfológico para ser candidato
+HOYO_FONDO = 3.0      # m bajo el lecho que lo rodea (cuartil bajo del anillo) para rellenarlo
+LECHO_MAX = 2015.0    # msnm MDE: si la orilla del hoyo está más alta, no es lecho (talud, puente)
+HOYO_AREA = 60.0      # m², los hoyos más grandes se dejan (podrían ser pozas reales)
+HOYO_RADIO = 5.0      # m, radio del cierre morfológico que da la altura de la orilla
+RES_HOYOS = 0.5       # m, resolución del parche de hoyos
+
+
+def rellenar_hoyos(mdt, gpkg, out):
+    """Hoyos chicos y hondos del MDE dentro del cauce (errores al juntar batimetría y nube de puntos):
+    se reemplazan por la altura de su orilla (cierre morfológico)."""
+    from rasterio.enums import Resampling
+    from rasterio.features import rasterize
+    from skimage.morphology import disk
+    eje = eje_entre_bordos(gpkg)
+    corr = eje.buffer(35)
+    x0, y0, x1, y1 = corr.bounds
+    with rasterio.open(mdt) as r:
+        w = from_bounds(x0, y0, x1, y1, r.transform)
+        f = RES_HOYOS / r.res[0]
+        h, wd = int(w.height / f), int(w.width / f)
+        z = r.read(1, window=w, out_shape=(h, wd), resampling=Resampling.average).astype("float32")
+        T = r.window_transform(w) * r.transform.scale(w.width / wd, w.height / h)
+        perfil = r.profile
+    z[z < 1900] = np.nan
+    dentro = rasterize([(corr, 1)], out_shape=z.shape, transform=T).astype(bool) & np.isfinite(z)
+    zf = np.where(np.isfinite(z), z, np.nanmax(z))
+    tapa = ndi.grey_closing(zf, footprint=disk(int(HOYO_RADIO / RES_HOYOS)))
+    cand = dentro & (tapa - zf > HOYO_PROF)
+    lab, k = ndi.label(cand)
+    area = ndi.sum(cand, lab, range(1, k + 1)) * RES_HOYOS ** 2
+    zn = np.full(z.shape, np.nan, "float32")
+    hoyos = np.zeros(z.shape, bool); grandes = 0
+    for i in np.where(area <= HOYO_AREA)[0] + 1:
+        sl = ndi.find_objects((lab == i).astype(int))[0]
+        sl = tuple(slice(max(a.start - 6, 0), a.stop + 6) for a in sl)
+        m = lab[sl] == i
+        anillo = ndi.binary_dilation(m, iterations=4) & ~m & np.isfinite(z[sl])
+        fondo = np.nanpercentile(z[sl][anillo], 25)                    # lado del lecho, no el del talud
+        if fondo - np.nanmin(z[sl][m]) < HOYO_FONDO or fondo > LECHO_MAX:
+            continue      # no es anómalo frente al lecho, o está pegado al talud o bajo el puente
+        mm = ndi.binary_dilation(m, iterations=2) & dentro[sl]
+        zn[sl][mm] = np.maximum(zf[sl][mm], fondo)
+        hoyos[sl] |= mm
+    grandes = int((area > HOYO_AREA).sum())
+    perfil.update(width=wd, height=h, transform=T, dtype="float32", nodata=-9999, compress="deflate",
+                  tiled=True, blockxsize=256, blockysize=256, count=1)
+    with rasterio.open(f"{out}/relleno_hoyos.tif", "w", **perfil) as dst:
+        dst.write(np.where(np.isfinite(zn), zn, -9999).astype("float32"), 1)
+    lab2, k2 = ndi.label(hoyos)
+    prof = [(zn - zf)[lab2 == i].max() for i in range(1, k2 + 1)]
+    print(f"hoyos rellenados: {k2}, área total {hoyos.sum() * RES_HOYOS ** 2:.0f} m², "
+          f"el más hondo {max(prof):.1f} m, grandes que se dejaron: {grandes}")
+
+
 if __name__ == "__main__":
     main(*sys.argv[1:4])
+    rellenar_hoyos(*sys.argv[1:4])

@@ -54,7 +54,7 @@ Con ese punto sería 4.53 en vez de 3.49.
 
 ![Tirante](resultados/tirante/tirante.png)
 
-Tirante = nivel de la presa − topografía IMTA (con las cotas de Ariel: NAMO 2014.51, nivel máximo 2015.89 y NAME 2016.51 en el MDE). El DEM tiene batimetría en una parte del cauce, pero en un tramo de unos 710 m dentro de los bordos solo tiene el espejo de agua, plano en 2013.67. Ese tramo se rellenó con el fondo interpolado de las secciones de antes y después (2012.9 a 2012.3 en el MDE), sin tocar el MDE original.
+Tirante = nivel de la presa − topografía IMTA (con las cotas de Ariel: NAMO 2014.51, nivel máximo 2015.89 y NAME 2016.51 en el MDE). El DEM tiene batimetría en una parte del cauce, pero en un tramo de unos 710 m dentro de los bordos solo tiene el espejo de agua, plano en 2013.67. Ese tramo se rellenó con el fondo interpolado de las secciones de antes y después (2012.9 a 2012.3 en el MDE), sin tocar el MDE original. También se rellenaron 43 hoyos chicos del lecho (hasta 60 m² y al menos 3 m abajo del lecho que los rodea), que parecen errores al juntar la batimetría con la nube de puntos.
 
 ![Relleno del cauce](resultados/relleno/relleno_control.png)
 
@@ -87,7 +87,7 @@ python mapa.py MDT_27102025.tif resultados/bordo_analisis.gpkg resultados/mapa_b
 python mapa_obstaculos.py MDT_27102025.tif resultados resultados/mapa_obstaculos.png
 python banco_imta.py MDT_27102025.tif resultados/bordo_analisis.gpkg resultados/banco_imta_mde_v2.png
 python rellenar_cauce.py MDT_27102025.tif resultados/bordo_analisis.gpkg resultados/relleno
-python tirante.py MDT_27102025.tif resultados/bordo_analisis.gpkg resultados/tirante_relleno resultados/relleno/relleno_parche.tif
+python tirante.py MDT_27102025.tif resultados/bordo_analisis.gpkg resultados/tirante_relleno resultados/relleno/relleno_parche.tif resultados/relleno/relleno_hoyos.tif
 ```
 
 MDT: `MDT_27102025.tif` (EPSG:32614), modelo de elevación del IMTA. Niveles: registro diario de la presa Endhó 1995–2025.

@@ -13,8 +13,8 @@ PASO = 1.0                      # m, resolución de salida
 VMAX = 4.0                      # m, tope de la escala de color
 
 
-def main(mdt, gpkg, out, parche=None):
-    """parche: GeoTIFF de rellenar_cauce.py con el fondo interpolado; reemplaza al MDE donde tiene datos."""
+def main(mdt, gpkg, out, *parches):
+    """parches: GeoTIFF de rellenar_cauce.py (fondo interpolado, hoyos); cada uno reemplaza al MDE donde tiene datos."""
     os.makedirs(out, exist_ok=True)
     with rasterio.open(mdt) as r:
         f = PASO / r.res[0]
@@ -23,7 +23,7 @@ def main(mdt, gpkg, out, parche=None):
         T = r.transform * r.transform.scale(r.width / w, r.height / h)
         perfil = r.profile
     z[z < 1900] = np.nan
-    if parche:
+    for parche in parches:
         from rasterio.warp import reproject
         p = np.full(z.shape, np.nan, "float32")
         with rasterio.open(parche) as r:
@@ -62,4 +62,4 @@ def main(mdt, gpkg, out, parche=None):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:])
