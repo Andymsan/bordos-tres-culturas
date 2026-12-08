@@ -5,3 +5,5 @@ __pycache__/
 *.gpkg-wal
 *.gpkg-shm
 .venv/
+datos/inegi_mdt_1_5m/
+datos/imta_secciones/
