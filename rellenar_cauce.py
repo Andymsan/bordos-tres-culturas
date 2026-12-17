@@ -1,10 +1,13 @@
-"""Rellena el fondo del cauce donde el MDE solo tiene el espejo de agua (plano en 2013.67).
+"""Rellena el fondo del cauce donde el MDE no tiene batimetría (del inicio de los bordos a S1).
+
+El IMTA no pudo medir el fondo en los primeros ~1000 m aguas arriba: ahí el MDE tiene el espejo de agua
+(plano en 2013.67 entre S0 y S1) o valores que no son fondo (antes de S0).
 
 1. Eje del cauce: punto medio entre los dos bordos, cada 2 m (s = distancia desde aguas arriba).
-2. Tramo plano: celdas del cauce en 2013.67 ± 0.06 entre s = S0 y S1.
-3. Secciones de referencia: forma del fondo con batimetría justo antes (S0) y después (S1),
-   en profundidad bajo el espejo y con el ancho normalizado (-1 = orilla izq., +1 = orilla der.).
-4. Fondo interpolado: mezcla lineal de las dos formas según s, escalada al ancho de cada sección.
+2. Cauce sin batimetría: celdas en 2013.67 ± 0.06 entre S0 y S1, y antes de S0 las celdas del fondo del cauce.
+3. Sección de referencia: forma del fondo medido aguas abajo (REF_DN), como profundidad bajo el espejo
+   y con el ancho normalizado (-1 = orilla izq., +1 = orilla der.).
+4. Fondo: esa misma profundidad bajo el espejo del vuelo en todo el tramo, escalada al ancho de cada sección.
 5. Salida: parche del MDE a resolución original y figura de control.
 
 Uso: python rellenar_cauce.py MDT_27102025.tif resultados/bordo_analisis.gpkg resultados
@@ -21,7 +24,10 @@ from shapely.geometry import LineString
 
 PLANO, TOL = 2013.67, 0.06        # msnm MDE
 S0, S1 = 300.0, 1030.0            # m a lo largo del eje: inicio y fin del tramo plano
-REF = 40.0                        # m de cauce con batimetría que se promedian a cada lado
+S_INI = 0.0                       # m: desde aquí no hay batimetría (antes de S0 el MDE tampoco es fondo)
+REF = 40.0                        # m de margen alrededor de la ventana de trabajo
+REF_DN = (1040.0, 1200.0)         # m: fondo medido aguas abajo que da la forma del cauce
+SOBRE_FONDO = 1.0                 # m sobre el fondo de cada sección para delimitar el cauce antes de S0
 PASO = 2.0                        # m entre estaciones del eje
 ORILLA = 3.0                      # m desde la orilla del espejo en que la profundidad sube de 0 a la interpolada
 ETA = np.linspace(-1, 1, 81)      # ancho normalizado
@@ -68,7 +74,7 @@ def main(mdt, gpkg, out):
     eje = eje_entre_bordos(gpkg)
     E = np.array(eje.coords)
     s_all = np.arange(len(E)) * 0.5
-    sel = (s_all > S0 - REF - 20) & (s_all < S1 + REF + 20)
+    sel = (s_all >= S_INI) & (s_all < REF_DN[1] + 20)
     x0, y0 = E[sel].min(0) - 40; x1, y1 = E[sel].max(0) + 40
     with rasterio.open(mdt) as r:
         w = from_bounds(x0, y0, x1, y1, r.transform)
@@ -89,7 +95,19 @@ def main(mdt, gpkg, out):
     tam = ndi.sum(plano, lab, range(1, k + 1))
     plano = np.isin(lab, 1 + np.where(tam > 2000)[0])
 
-    # formas de referencia: secciones con batimetría a cada lado
+    # antes del tramo plano: el fondo del cauce en cada sección (hasta SOBRE_FONDO m sobre su punto más bajo)
+    sb2 = np.round(s / PASO).astype(int)
+    ini = (np.abs(n) < 20) & (s >= S_INI) & (s < S0 + 10) & np.isfinite(z)
+    claves = np.unique(sb2[ini])
+    p2 = dict(zip(claves, ndi.labeled_comprehension(z[ini], sb2[ini], claves, lambda v: np.percentile(v, 2), float, np.nan)))
+    cauce_ini = np.zeros(z.shape, bool)
+    cauce_ini[ini] = z[ini] < np.array([p2[k] for k in sb2[ini]]) + SOBRE_FONDO
+    cauce_ini = ndi.binary_fill_holes(ndi.binary_closing(cauce_ini, iterations=4)) & (np.abs(n) < 20)
+    lab, k = ndi.label(cauce_ini)
+    tam = ndi.sum(cauce_ini, lab, range(1, k + 1))
+    plano |= np.isin(lab, 1 + np.where(tam > 2000)[0])
+
+    # forma de referencia: secciones con batimetría medida aguas abajo
     def ref(sa, sb):
         fs = []
         for sc in np.arange(sa, sb, 2.0):
@@ -100,8 +118,7 @@ def main(mdt, gpkg, out):
             if f is not None:
                 fs.append(f)
         return np.median(fs, axis=0), len(fs)
-    f_up, n_up = ref(S0 - REF, S0)
-    f_dn, n_dn = ref(S1, S1 + REF)
+    f_dn, n_dn = ref(*REF_DN)
 
     # ancho del espejo en cada estación del tramo plano
     sb = np.round(s / PASO).astype(int)
@@ -110,8 +127,7 @@ def main(mdt, gpkg, out):
     lo = dict(zip(np.unique(sb[idx]), lo)); hi = dict(zip(np.unique(sb[idx]), hi))
     a = np.array([lo[k] for k in sb[idx]]); b = np.array([hi[k] for k in sb[idx]])
     eta = np.clip(2 * (n[idx] - a) / np.maximum(b - a, 1) - 1, -1, 1)
-    t = np.clip((s[idx] - S0) / (S1 - S0), 0, 1)
-    d = (1 - t) * np.interp(eta, ETA, f_up) + t * np.interp(eta, ETA, f_dn)
+    d = np.interp(eta, ETA, f_dn)
     # profundidad suavizada dentro del tramo y llevada a 0 en la orilla del espejo (sin escalones)
     D = np.zeros(z.shape, "float32"); D[idx] = d
     pf = plano.astype("float32")
@@ -138,7 +154,7 @@ def main(mdt, gpkg, out):
             reproject(rasterio.band(r, 1), ho, src_nodata=r.nodata, dst_transform=T, dst_crs=perfil["crs"],
                       dst_nodata=np.nan, resampling=Resampling.nearest)
         zn = np.where(np.isfinite(ho) & (ho > 1900), ho, zn)
-    st = np.arange(S0 - 150, S1 + 150, PASO)
+    st = np.arange(S_INI, S1 + 150, PASO)
     zmin0, zmin1 = [], []
     for sc in st:
         m = dentro & (np.abs(s - sc) < PASO / 2) & np.isfinite(z)
@@ -147,10 +163,10 @@ def main(mdt, gpkg, out):
     fig, ax = plt.subplots(2, 1, figsize=(13, 9))
     ax[0].plot(st, zmin0, color="#999", lw=1, label="MDE original")
     ax[0].plot(st, zmin1, color="#1f6fb2", lw=1.6, label="Con fondo interpolado y hoyos rellenados")
-    ax[0].axhline(PLANO, ls="--", color="#555", lw=.8); ax[0].axvspan(S0, S1, color="#1f6fb2", alpha=.07)
+    ax[0].axhline(PLANO, ls="--", color="#555", lw=.8); ax[0].axvspan(S_INI, S1, color="#1f6fb2", alpha=.07)
     ax[0].set_title("Perfil del fondo a lo largo del cauce (MDE IMTA)"); ax[0].set_xlabel("m desde aguas arriba")
     ax[0].set_ylabel("msnm (MDE)"); ax[0].legend(); ax[0].grid(alpha=.3)
-    for sc, col in zip((S0 + 120, (S0 + S1) / 2, S1 - 120), ("#7a4fb0", "#1f6fb2", "#2e7d4f")):
+    for sc, col in zip((150.0, (S0 + S1) / 2, S1 - 120), ("#7a4fb0", "#1f6fb2", "#2e7d4f")):
         m = dentro & (np.abs(s - sc) < 0.3) & np.isfinite(z); o = np.argsort(n[m])
         ax[1].plot(n[m][o], z[m][o], color=col, lw=.8, ls=":")
         ax[1].plot(n[m][o], zn[m][o], color=col, lw=1.6, label=f"Sección a {sc:.0f} m")
@@ -159,8 +175,7 @@ def main(mdt, gpkg, out):
     ax[1].set_ylabel("msnm (MDE)"); ax[1].legend(); ax[1].grid(alpha=.3)
     fig.tight_layout(); fig.savefig(f"{out}/relleno_control.png", dpi=120)
 
-    print(f"secciones de referencia: aguas arriba {n_up}, aguas abajo {n_dn}")
-    print(f"prof. máx. de referencia: arriba {f_up.max():.2f} m, abajo {f_dn.max():.2f} m")
+    print(f"secciones de referencia aguas abajo: {n_dn}, prof. máx. {f_dn.max():.2f} m")
     print(f"celdas rellenadas: {plano.sum():,} ({plano.sum() * abs(T.a * T.e):,.0f} m²)")
     dd = (z - zn)[plano]
     print(f"cuánto bajó el fondo: mediana {np.median(dd):.2f} m, máx {dd.max():.2f} m")
