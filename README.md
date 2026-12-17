@@ -38,9 +38,11 @@ Las cotas del MDT (IMTA) y los niveles de la presa (Endhó) usan bancos de nivel
 | Cresta del vertedor | 2018.00 | | 2022.04 |
 | Banco IMTA | | 2026.44 | 2033.97 |
 
-INEGI = Endhó + 4.04 = IMTA + 7.53, por lo tanto **Endhó = IMTA + 3.49**.
+Con el banco IMTA salía Endhó = IMTA + 3.49, pero no cuadra con el agua: el MDE tiene el espejo del río en Tres Culturas en 2013.67, de los vuelos del 8 al 10 de octubre de 2025 (estudio del IMTA), y esos días la presa estaba en 2018.36–2018.56. Con 3.49 el río quedaría 1.2 m abajo de la presa, y eso no puede ser porque está aguas arriba.
 
-Equivalencias (Endhó → MDE): cresta 2018.00 → 2014.51; nivel máximo registrado 2019.38 → 2015.89; NAME 2020.00 → 2016.51; NAME + 1 m 2021.00 → 2017.51.
+Ahora se usa **Endhó = IMTA + 4.77** (2018.44 − 2013.67). Es el mínimo: con el caudal de esos días el río estaba un poco más arriba que la presa.
+
+Equivalencias (Endhó → MDE): cresta 2018.00 → 2013.23; nivel máximo registrado 2019.38 → 2014.61; NAME 2020.00 → 2015.23; NAME + 1 m 2021.00 → 2016.23.
 
 ## Revisión del banco de nivel IMTA
 
@@ -48,13 +50,13 @@ Equivalencias (Endhó → MDE): cresta 2018.00 → 2014.51; nivel máximo regist
 
 Punto azul: coincide, hay una diferencia de .11. 
 Punto rojo (supervisión): está 2.6 m al sur y el MDE baja a 2025.40 por el canal 
-Con ese punto sería 4.53 en vez de 3.49.
+Con ese punto sería 4.53 en vez de 3.49, más cerca de la liga que sale del agua (4.77).
 
 ## Tirante
 
-![Tirante](resultados/tirante/tirante.png)
+![Tirante](resultados/tirante_relleno/tirante.png)
 
-Tirante = nivel de la presa − topografía IMTA (con las cotas de Ariel: NAMO 2014.51, nivel máximo 2015.89 y NAME 2016.51 en el MDE). El DEM tiene batimetría en una parte del cauce, pero en un tramo de unos 710 m dentro de los bordos solo tiene el espejo de agua, plano en 2013.67. Ese tramo se rellenó con el fondo interpolado de las secciones de antes y después (2012.9 a 2012.3 en el MDE), sin tocar el MDE original. También se rellenaron 43 hoyos chicos del lecho (hasta 60 m² y al menos 3 m abajo del lecho que los rodea), que parecen errores al juntar la batimetría con la nube de puntos.
+Tirante = nivel de la presa − topografía IMTA (NAMO 2013.23, nivel máximo 2014.61 y NAME 2015.23 en el MDE). El DEM tiene batimetría en una parte del cauce, pero en un tramo de unos 710 m dentro de los bordos solo tiene el espejo de agua, plano en 2013.67. Ese tramo se rellenó con el fondo interpolado de las secciones de antes y después (2012.9 a 2012.3 en el MDE), sin tocar el MDE original. También se rellenaron 43 hoyos chicos del lecho (hasta 60 m² y al menos 3 m abajo del lecho que los rodea), que parecen errores al juntar la batimetría con la nube de puntos.
 
 ![Relleno del cauce](resultados/relleno/relleno_control.png)
 

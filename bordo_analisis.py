@@ -13,7 +13,9 @@ from scipy.signal import savgol_filter
 from skimage.morphology import remove_small_objects
 from shapely.geometry import LineString, Point, shape
 
-IMTA_A_ENDHO = 3.49                 # m; cota Endhó = cota MDT (IMTA) + 3.49 (INEGI = Endhó + 4.04 = IMTA + 7.53)
+IMTA_A_ENDHO = 4.77                 # m; cota Endhó = cota MDT (IMTA) + 4.77. Espejo de agua del MDE en Tres Culturas
+                                    # (2013.67, vuelo del 8 al 10-oct-2025) = Endhó promedio esos días (2018.44): es el mínimo
+                                    # físico, porque el río no puede quedar abajo de la presa. Antes 3.49 (banco IMTA).
 SEMIANCHO, PASO = 2.0, 0.5          # m
 VENTANA_PERFIL = (121, 201)         # muestras: mediana 60 m + Savitzky-Golay 100 m, perfil del bordo
 VENTANA_DETALLE = (41, 61)          # muestras: mediana 20 m + Savitzky-Golay 30 m, puntos bajos angostos
@@ -22,7 +24,7 @@ CRESTA = 2018.0                     # msnm, cresta del vertedor
 BORDO_LIBRE_MIN = 1.0               # m sobre el NAME; menos que esto = punto bajo
 COTA_ALERTA = NAME + BORDO_LIBRE_MIN
 LONG_MIN_BAJO = 2.0                 # m
-Y_GRAFICA = (2017.0, 2025.0)        # msnm, eje vertical fijo
+Y_GRAFICA = (2017.0, 2026.5)        # msnm, eje vertical fijo
 TAMANO_GRAFICA = (30, 4.5)          # pulgadas; más ancho = menos exageración vertical
 PASO_GRAFICA = 2.0                  # m, espaciado del máximo de la franja en la gráfica
 Z_ESTRUCTURA = 2022.0 + IMTA_A_ENDHO  # puentes, edificios y árboles se ignoran
@@ -34,13 +36,13 @@ OBSTACULO = {0: "no", 1: "árbol", 2: "edificio"}
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 CLASES = [  # (desde, hasta, etiqueta, clave) por bordo libre sobre el NAME
     (1990.0, 2020.0, "< 2020 · bajo el NAME", "m_bajo_NAME"),
-    (2020.0, 2021.0, "2020–2021 · bordo libre < 1 m", "m_bl_0_1"),
-    (2021.0, 2021.5, "2021–2021.5 · 1–1.5 m", "m_bl_1_1.5"),
-    (2021.5, 2022.0, "2021.5–2022 · 1.5–2 m", "m_bl_1.5_2"),
+    (2020.0, 2022.0, "2020–2022 · bordo libre < 2 m", "m_bl_0_2"),
     (2022.0, 2022.5, "2022–2022.5 · 2–2.5 m", "m_bl_2_2.5"),
     (2022.5, 2023.0, "2022.5–2023 · 2.5–3 m", "m_bl_2.5_3"),
     (2023.0, 2023.5, "2023–2023.5 · 3–3.5 m", "m_bl_3_3.5"),
-    (2023.5, 2100.0, "≥ 2023.5 · > 3.5 m", "m_bl_3.5_mas"),
+    (2023.5, 2024.0, "2023.5–2024 · 3.5–4 m", "m_bl_3.5_4"),
+    (2024.0, 2024.5, "2024–2024.5 · 4–4.5 m", "m_bl_4_4.5"),
+    (2024.5, 2100.0, "≥ 2024.5 · > 4.5 m", "m_bl_4.5_mas"),
 ]
 COLORES = [matplotlib.colors.to_hex(c) for c in matplotlib.colormaps["viridis"](np.linspace(0, 1, len(CLASES)))]
 
