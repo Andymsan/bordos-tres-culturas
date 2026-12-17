@@ -8,12 +8,13 @@ import numpy as np, pandas as pd, rasterio
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from bordo_analisis import IMTA_A_ENDHO, NAME, CRESTA
+from bordo_analisis import IMTA_A_ENDHO, NAME, CRESTA, mediana_movil, suavizar
 from rellenar_cauce import eje_entre_bordos, PLANO, S0, S1
 
 PASO = 5.0          # m entre estaciones del eje
 SEMI = 20.0         # m a cada lado del eje
 NIVEL_VUELO = 2018.44   # Endhó, promedio 8 al 10 de octubre de 2025
+SUAVE = (13, 21)    # estaciones: mediana 60 m + Savitzky-Golay 100 m, igual que la cresta de los bordos
 T0, T1 = 310.0, 1020.0  # m del eje donde el MDE está plano en el espejo de agua
 
 
@@ -46,6 +47,8 @@ def main(mdt, carpeta, png):
     eje = eje_entre_bordos(f"{carpeta}/bordo_analisis.gpkg")
     st, f0 = fondo([mdt], eje)
     _, f1 = fondo([mdt, f"{carpeta}/relleno/relleno_parche.tif", f"{carpeta}/relleno/relleno_hoyos.tif"], eje)
+    liso = lambda f: np.array(suavizar(mediana_movil([None if np.isnan(v) else float(v) for v in f], SUAVE[0]), SUAVE[1]), float)
+    f0, f1 = liso(f0), liso(f1)
     k = IMTA_A_ENDHO
     bordos = {l: pd.read_csv(f"{carpeta}/perfil_margen_{l}.csv").dropna(subset=["z_bordo"]) for l in ("Izquierda", "Derecha")}
 
@@ -56,8 +59,8 @@ def main(mdt, carpeta, png):
             f"(rellenado con el fondo medido aguas abajo). De 0 a {T0:.0f} m se deja el MDE original",
             ha="center", va="bottom", fontsize=12, color="#8a5a00", weight="bold")
 
-    ax.plot(st, f0 + k, color="#9a9a9a", lw=1, label="Fondo del río en el MDE original")
-    ax.plot(st, f1 + k, color="#1f6fb2", lw=2, label="Fondo del río con el relleno")
+    ax.plot(st, f0 + k, color="#9a9a9a", lw=1, label="Fondo del río en el MDE original (suavizado)")
+    ax.plot(st, f1 + k, color="#1f6fb2", lw=2, label="Fondo del río con el relleno (suavizado)")
     ax.hlines(PLANO + k, T0, T1, color="#1f9ad6", lw=3)
     ax.annotate(f"Agua del vuelo (8–10 oct 2025)\n{PLANO:.2f} MDE = {NIVEL_VUELO:.2f} Endhó",
                 (T0 + 60, PLANO + k), xytext=(0, 14), textcoords="offset points", color="#1f6fb2", fontsize=11, weight="bold")
