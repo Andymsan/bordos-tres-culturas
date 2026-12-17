@@ -56,7 +56,7 @@ Con ese punto sería 4.53 en vez de 3.49, más cerca de la liga que sale del agu
 
 ![Tirante](resultados/tirante_relleno/tirante.png)
 
-Tirante = nivel de la presa − topografía IMTA (NAMO 2013.23, nivel máximo 2014.61 y NAME 2015.23 en el MDE). El IMTA no pudo medir el fondo en los primeros ~1,020 m aguas arriba: de los 310 a los 1,020 m el DEM solo tiene el espejo de agua del vuelo (plano en 2013.67) y antes de eso tampoco trae fondo real. Ese tramo se rellenó con la forma y la profundidad del fondo medido aguas abajo (1,040 a 1,200 m), unos 1.5 m bajo el agua: el fondo queda en 2012.17 en el MDE (2016.95 Endhó), sin tocar el MDE original. También se rellenaron 43 hoyos chicos del lecho (hasta 60 m² y al menos 3 m abajo del lecho que los rodea), que parecen errores al juntar la batimetría con la nube de puntos.
+Tirante = nivel de la presa − topografía IMTA (NAMO 2013.23, nivel máximo 2014.61 y NAME 2015.23 en el MDE). El IMTA no pudo medir el fondo en los primeros ~1,020 m aguas arriba. De los 310 a los 1,020 m el DEM solo tiene el espejo de agua del vuelo (plano en 2013.67); ese tramo se rellenó con la forma y la profundidad del fondo medido aguas abajo (1,040 a 1,200 m), unos 1.5 m bajo el agua: el fondo queda en 2012.17 en el MDE (2016.95 Endhó), sin tocar el MDE original. Los primeros 300 m se dejan como vienen en el MDE: ahí el fondo sube hasta unos 2020.4 Endhó, arriba del NAME, y tenemos la teoría de que ese punto alto es el que regresa el agua hacia el centro de Tula en las crecidas. También se rellenaron 42 hoyos chicos del lecho (hasta 60 m² y al menos 3 m abajo del lecho que los rodea), que parecen errores al juntar la batimetría con la nube de puntos.
 
 ![Perfil a lo largo del río](resultados/perfil_longitudinal.png)
 

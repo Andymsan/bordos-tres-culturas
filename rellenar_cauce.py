@@ -24,7 +24,7 @@ from shapely.geometry import LineString
 
 PLANO, TOL = 2013.67, 0.06        # msnm MDE
 S0, S1 = 300.0, 1030.0            # m a lo largo del eje: inicio y fin del tramo plano
-S_INI = 0.0                       # m: desde aquí no hay batimetría (antes de S0 el MDE tampoco es fondo)
+S_INI = 300.0                     # m: inicio del relleno. 0–300 m se deja como el MDE original (posible punto alto que regresa el agua hacia Tula en crecidas)
 REF = 40.0                        # m de margen alrededor de la ventana de trabajo
 REF_DN = (1040.0, 1200.0)         # m: fondo medido aguas abajo que da la forma del cauce
 SOBRE_FONDO = 1.0                 # m sobre el fondo de cada sección para delimitar el cauce antes de S0
@@ -154,7 +154,7 @@ def main(mdt, gpkg, out):
             reproject(rasterio.band(r, 1), ho, src_nodata=r.nodata, dst_transform=T, dst_crs=perfil["crs"],
                       dst_nodata=np.nan, resampling=Resampling.nearest)
         zn = np.where(np.isfinite(ho) & (ho > 1900), ho, zn)
-    st = np.arange(S_INI, S1 + 150, PASO)
+    st = np.arange(0.0, S1 + 150, PASO)
     zmin0, zmin1 = [], []
     for sc in st:
         m = dentro & (np.abs(s - sc) < PASO / 2) & np.isfinite(z)

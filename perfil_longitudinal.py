@@ -51,10 +51,9 @@ def main(mdt, carpeta, png):
 
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 12})
     fig, ax = plt.subplots(figsize=(18, 8))
-    ax.axvspan(0, T1, color="#f2b134", alpha=.18, lw=0)
-    ax.axvline(T0, color="#c9932a", lw=.8, ls=":")
-    ax.text(T1 / 2, 2010.6, f"Sin batimetría: los primeros ~{T1:,.0f} m (el IMTA no pudo medir el fondo)\n"
-            f"de {T0:.0f} a {T1:,.0f} m el MDE trae el agua plana; antes no trae fondo real",
+    ax.axvspan(T0, T1, color="#f2b134", alpha=.18, lw=0)
+    ax.text((T0 + T1) / 2, 2010.6, f"Sin batimetría de {T0:.0f} a {T1:,.0f} m: el MDE trae el agua plana\n"
+            f"(rellenado con el fondo medido aguas abajo). De 0 a {T0:.0f} m se deja el MDE original",
             ha="center", va="bottom", fontsize=12, color="#8a5a00", weight="bold")
 
     ax.plot(st, f0 + k, color="#9a9a9a", lw=1, label="Fondo del río en el MDE original")

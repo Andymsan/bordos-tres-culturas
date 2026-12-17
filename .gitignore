@@ -7,3 +7,6 @@ __pycache__/
 .venv/
 datos/inegi_mdt_1_5m/
 datos/imta_secciones/
+*.ovr
+*.aux.xml
+ErrorReports/
