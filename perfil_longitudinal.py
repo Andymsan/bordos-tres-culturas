@@ -1,4 +1,4 @@
-"""Perfil a lo largo del río: cresta de los bordos, fondo del cauce (original y rellenado), agua del vuelo
+"""Perfil a lo largo del río: cresta de los bordos, fondo del cauce (original y rellenado), agua plana del MDE
 y tramo sin batimetría, todo en datum Endhó.
 
 Uso: python perfil_longitudinal.py MDT_27102025.tif resultados resultados/perfil_longitudinal.png
@@ -13,7 +13,6 @@ from rellenar_cauce import eje_entre_bordos, PLANO, S0, S1
 
 PASO = 5.0          # m entre estaciones del eje
 SEMI = 20.0         # m a cada lado del eje
-NIVEL_VUELO = 2018.44   # Endhó, promedio 8 al 10 de octubre de 2025
 SUAVE = (13, 21)    # estaciones: mediana 60 m + Savitzky-Golay 100 m, igual que la cresta de los bordos
 T0, T1 = 310.0, 1020.0  # m del eje donde el MDE está plano en el espejo de agua
 
@@ -55,15 +54,15 @@ def main(mdt, carpeta, png):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 12})
     fig, ax = plt.subplots(figsize=(18, 8))
     ax.axvspan(T0, T1, color="#f2b134", alpha=.18, lw=0)
-    ax.text((T0 + T1) / 2, 2010.6, f"Sin batimetría de {T0:.0f} a {T1:,.0f} m: el MDE trae el agua plana\n"
-            f"(rellenado con el fondo medido aguas abajo). De 0 a {T0:.0f} m se deja el MDE original",
-            ha="center", va="bottom", fontsize=12, color="#8a5a00", weight="bold")
+    ax.text((T0 + T1) / 2, 2010.6, f"Sin batimetría de {T0:.0f} a {T1:,.0f} m: el MDE trae el agua plana.\n"
+            f"El relleno baja poco a poco hasta el fondo medido.\nDe 0 a {T0:.0f} m queda el MDE original",
+            ha="center", va="bottom", fontsize=11, color="#8a5a00", weight="bold")
 
     ax.plot(st, f0 + k, color="#9a9a9a", lw=1, label="Fondo del río en el MDE original (suavizado)")
     ax.plot(st, f1 + k, color="#1f6fb2", lw=2, label="Fondo del río con el relleno (suavizado)")
     ax.hlines(PLANO + k, T0, T1, color="#1f9ad6", lw=3)
-    ax.annotate(f"Agua del vuelo (8–10 oct 2025)\n{PLANO:.2f} MDE = {NIVEL_VUELO:.2f} Endhó",
-                (T0 + 60, PLANO + k), xytext=(0, 14), textcoords="offset points", color="#1f6fb2", fontsize=11, weight="bold")
+    ax.annotate(f"Agua plana en el MDE: {PLANO:.2f} MDE = {PLANO + k:.2f} Endhó",
+                (T0 + 250, PLANO + k), xytext=(0, 4), textcoords="offset points", color="#1f6fb2", fontsize=11, weight="bold")
 
     colores = {"Izquierda": "#7a4fb0", "Derecha": "#c0392b"}
     desp = {("Izquierda", "bajo"): (40, -48), ("Derecha", "bajo"): (-210, -48),
@@ -88,7 +87,7 @@ def main(mdt, carpeta, png):
     ax.set_ylabel("Cota (msnm, datum Endhó)")
     sec = ax.secondary_yaxis("right", functions=(lambda v: v - k, lambda v: v + k))
     sec.set_ylabel("Cota en el MDE del IMTA (msnm)")
-    ax.set_title(f"Bordos, fondo del río y agua del vuelo · liga Endhó = MDE + {k:.2f} m", fontsize=14)
+    ax.set_title(f"Bordos, fondo del río y agua plana del MDE · liga Endhó = MDE + {k:.2f} m", fontsize=14)
     ax.grid(alpha=.25)
     ax.legend(loc="upper right", fontsize=10, framealpha=.95)
     fig.tight_layout()

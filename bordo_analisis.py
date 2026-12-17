@@ -13,9 +13,8 @@ from scipy.signal import savgol_filter
 from skimage.morphology import remove_small_objects
 from shapely.geometry import LineString, Point, shape
 
-IMTA_A_ENDHO = 4.77                 # m; cota Endhó = cota MDT (IMTA) + 4.77. Espejo de agua del MDE en Tres Culturas
-                                    # (2013.67, vuelo del 8 al 10-oct-2025) = Endhó promedio esos días (2018.44): es el mínimo
-                                    # físico, porque el río no puede quedar abajo de la presa. Antes 3.49 (banco IMTA).
+IMTA_A_ENDHO = 3.49                 # m; cota Endhó = cota MDT (IMTA) + 3.49 (banco IMTA 2026.44 vs 2033.97 INEGI;
+                                    # INEGI = Endhó + 4.04). Se probó 4.77 con el espejo de agua, sin confirmar.
 SEMIANCHO, PASO = 2.0, 0.5          # m
 VENTANA_PERFIL = (121, 201)         # muestras: mediana 60 m + Savitzky-Golay 100 m, perfil del bordo
 VENTANA_DETALLE = (41, 61)          # muestras: mediana 20 m + Savitzky-Golay 30 m, puntos bajos angostos

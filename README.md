@@ -38,11 +38,11 @@ Las cotas del MDT (IMTA) y los niveles de la presa (Endhó) usan bancos de nivel
 | Cresta del vertedor | 2018.00 | | 2022.04 |
 | Banco IMTA | | 2026.44 | 2033.97 |
 
-Con el banco IMTA salía Endhó = IMTA + 3.49, pero no cuadra con el agua: el MDE tiene el espejo del río en Tres Culturas en 2013.67, de los vuelos del 8 al 10 de octubre de 2025 (estudio del IMTA), y esos días la presa estaba en 2018.36–2018.56. Con 3.49 el río quedaría 1.2 m abajo de la presa, y eso no puede ser porque está aguas arriba.
+Se usa **Endhó = IMTA + 3.49**: el banco IMTA marca 2026.44 en el MDE y 2033.97 en INEGI (diferencia 7.53), y INEGI = Endhó + 4.04.
 
-Ahora se usa **Endhó = IMTA + 4.77** (2018.44 − 2013.67). Es el mínimo: con el caudal de esos días el río estaba un poco más arriba que la presa.
+Se revisó también una liga de 4.77 con el espejo de agua del MDE (2013.67) contra la presa en los días del vuelo (2018.44), pero no se confirmó: no sabemos de qué fuente y fecha es esa superficie del agua, y la comparación contra el modelo de INEGI no la apoya. Queda pendiente confirmar con puntos GPS en terreno desnudo.
 
-Equivalencias (Endhó → MDE): cresta 2018.00 → 2013.23; nivel máximo registrado 2019.38 → 2014.61; NAME 2020.00 → 2015.23; NAME + 1 m 2021.00 → 2016.23.
+Equivalencias (Endhó → MDE): cresta 2018.00 → 2014.51; nivel máximo registrado 2019.38 → 2015.89; NAME 2020.00 → 2016.51; NAME + 1 m 2021.00 → 2017.51.
 
 ## Revisión del banco de nivel IMTA
 
@@ -50,13 +50,13 @@ Equivalencias (Endhó → MDE): cresta 2018.00 → 2013.23; nivel máximo regist
 
 Punto azul: coincide, hay una diferencia de .11. 
 Punto rojo (supervisión): está 2.6 m al sur y el MDE baja a 2025.40 por el canal 
-Con ese punto sería 4.53 en vez de 3.49, más cerca de la liga que sale del agua (4.77).
+Con ese punto sería 4.53 en vez de 3.49.
 
 ## Tirante
 
 ![Tirante](resultados/tirante_relleno/tirante.png)
 
-Tirante = nivel de la presa − topografía IMTA (NAMO 2013.23, nivel máximo 2014.61 y NAME 2015.23 en el MDE). El IMTA no pudo medir el fondo en los primeros ~1,020 m aguas arriba. De los 310 a los 1,020 m el DEM solo tiene el espejo de agua del vuelo (plano en 2013.67); ese tramo se rellenó con la forma y la profundidad del fondo medido aguas abajo (1,040 a 1,200 m), unos 1.5 m bajo el agua: el fondo queda en 2012.17 en el MDE (2016.95 Endhó), sin tocar el MDE original. Los primeros 300 m se dejan como vienen en el MDE: ahí el fondo sube hasta unos 2020.4 Endhó, arriba del NAME, y tenemos la teoría de que ese punto alto es el que regresa el agua hacia el centro de Tula en las crecidas. También se rellenaron 42 hoyos chicos del lecho (hasta 60 m² y al menos 3 m abajo del lecho que los rodea), que parecen errores al juntar la batimetría con la nube de puntos.
+Tirante = nivel de la presa − topografía IMTA (NAMO 2014.51, nivel máximo 2015.89 y NAME 2016.51 en el MDE). El IMTA no pudo medir el fondo en los primeros ~1,020 m aguas arriba. De los 310 a los 1,020 m el DEM solo tiene el espejo de agua (plano en 2013.67); ese tramo se rellenó con la forma del fondo medido aguas abajo (1,040 a 1,200 m), con una profundidad que crece poco a poco: casi nada en los 300 m, donde el MDE ya trae fondo, hasta 1.5 m bajo el agua en los 1,030 m, igual que el fondo medido. Así el fondo baja de 2013.47 a 2012.18 en el MDE (2016.96 a 2015.67 Endhó), sin escalones y sin tocar el MDE original. Los primeros 300 m se dejan como vienen en el MDE: ahí el fondo sube hasta unos 2018.6 Endhó (arriba del NAMO y abajo del NAME), y tenemos la teoría de que ese punto alto es el que regresa el agua hacia el centro de Tula en las crecidas. También se rellenaron 42 hoyos chicos del lecho (hasta 60 m² y al menos 3 m abajo del lecho que los rodea), que parecen errores al juntar la batimetría con la nube de puntos.
 
 ![Perfil a lo largo del río](resultados/perfil_longitudinal.png)
 

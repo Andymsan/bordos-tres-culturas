@@ -127,7 +127,16 @@ def main(mdt, gpkg, out):
     lo = dict(zip(np.unique(sb[idx]), lo)); hi = dict(zip(np.unique(sb[idx]), hi))
     a = np.array([lo[k] for k in sb[idx]]); b = np.array([hi[k] for k in sb[idx]])
     eta = np.clip(2 * (n[idx] - a) / np.maximum(b - a, 1) - 1, -1, 1)
-    d = np.interp(eta, ETA, f_dn)
+    # profundidad máxima que pasa en línea recta del fondo real justo antes de S0 al fondo medido justo después de S1
+    def fondo_en(sa, sb_):
+        m = (np.abs(n) < 15) & (s >= sa) & (s < sb_) & np.isfinite(z)
+        k_ = np.round(s[m] / PASO).astype(int); u = np.unique(k_)
+        return float(np.median(ndi.labeled_comprehension(z[m], k_, u, lambda v: np.percentile(v, 2), float, np.nan)))
+    d_up = max(PLANO - fondo_en(S0 - 60, S0 - 10), 0.2)
+    d_dn = max(PLANO - fondo_en(S1 + 10, S1 + 90), 0.2)
+    t_ = np.clip((s[idx] - S0) / (S1 - S0), 0, 1)
+    d = np.interp(eta, ETA, f_dn) / f_dn.max() * (d_up + t_ * (d_dn - d_up))
+    print(f"profundidad máxima: {d_up:.2f} m en {S0:.0f} m -> {d_dn:.2f} m en {S1:.0f} m")
     # profundidad suavizada dentro del tramo y llevada a 0 en la orilla del espejo (sin escalones)
     D = np.zeros(z.shape, "float32"); D[idx] = d
     pf = plano.astype("float32")
